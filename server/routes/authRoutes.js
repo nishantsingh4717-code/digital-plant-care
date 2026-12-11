@@ -1,16 +1,19 @@
-const express = require("express");
 
+const express = require("express");
 const router = express.Router();
 
 const {
   registerUser,
+  verifyOTP,
+  resendOTP,
   loginUser,
+  googleLogin,
 } = require("../controllers/authController");
 
-// Register
 router.post("/register", registerUser);
-
-// Login
+router.post("/verify-otp", verifyOTP);
+router.post("/resend-otp", resendOTP);
 router.post("/login", loginUser);
+router.post("/google", googleLogin);
 
 module.exports = router;

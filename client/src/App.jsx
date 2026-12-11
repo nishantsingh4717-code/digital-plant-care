@@ -13,6 +13,7 @@ import MyPlants from "./components/MyPlants";
 
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import VerifyOTP from "./pages/VerifyOTP";
 
 import "./App.css";
 
@@ -70,7 +71,11 @@ function Home() {
 
             <div className="hero-visual">
               <div className="hero-card">
-                <div className="hero-plant-art" role="img" aria-label="Growing plant">
+                <div
+                  className="hero-plant-art"
+                  role="img"
+                  aria-label="Growing plant"
+                >
                   🌱
                 </div>
 
@@ -91,7 +96,7 @@ function Home() {
                 </div>
               </div>
 
-              <div className="floating-leaf leaf-one">🍃</div>
+              <div className="floating-leaf leaf-one">🪴</div>
               <div className="floating-leaf leaf-two">🌿</div>
             </div>
           </div>
@@ -232,7 +237,7 @@ function Home() {
           <div className="section-container about-container">
             <div className="about-visual">
               <div className="about-plant-circle">🪴</div>
-              <span className="about-decoration decoration-one">🍃</span>
+              <span className="about-decoration decoration-one">🪴</span>
               <span className="about-decoration decoration-two">🌿</span>
             </div>
 
@@ -382,6 +387,9 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+
+        {/* Email OTP verification */}
+        <Route path="/verify-otp" element={<VerifyOTP />} />
 
         <Route
           path="/"

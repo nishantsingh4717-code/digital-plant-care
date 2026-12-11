@@ -1,7 +1,9 @@
+
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import API_URL from "../services/api";
+import GoogleSignIn from "../components/GoogleSignIn";
 
 function Register() {
   const navigate = useNavigate();
@@ -12,32 +14,37 @@ function Register() {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] =
-    useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
+  // Google Sign-In Success
+  const handleGoogleSuccess = () => {
+    navigate("/");
+  };
+
+  // Google Sign-In Error
+  const handleGoogleError = (message) => {
+    setError(message || "Google sign-in failed. Please try again.");
+  };
+
+  // Email Registration
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     setError("");
     setSuccess("");
 
-    // ================================
     // Validation
-    // ================================
-
-    if (!name.trim() || !email.trim() || !password) {
+    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
       setError("Please fill in all required fields.");
       return;
     }
 
     if (password.length < 6) {
-      setError(
-        "Password must be at least 6 characters long."
-      );
+      setError("Password must be at least 6 characters long.");
       return;
     }
 
@@ -49,31 +56,22 @@ function Register() {
     try {
       setLoading(true);
 
-      // ================================
+      const normalizedEmail = email.trim().toLowerCase();
+
       // Register API
-      // ================================
+      const response = await fetch(`${API_URL}/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: normalizedEmail,
+          password,
+        }),
+      });
 
-      const response = await fetch(
-        `${API_URL}/auth/register`,
-        {
-          method: "POST",
-
-          headers: {
-            "Content-Type": "application/json",
-          },
-
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            password,
-          }),
-        }
-      );
-
-      // ================================
-      // Read Response
-      // ================================
-
+      // Read API Response
       const responseText = await response.text();
 
       let data;
@@ -82,59 +80,38 @@ function Register() {
         data = JSON.parse(responseText);
       } catch {
         data = {
-          message:
-            responseText ||
-            "Invalid response from server.",
+          message: responseText || "Invalid response from server.",
         };
       }
 
-      console.log(
-        "Register API Status:",
-        response.status
-      );
+      console.log("Register API Status:", response.status);
+      console.log("Register API Response:", data);
 
-      console.log(
-        "Register API Response:",
-        data
-      );
-
-      // ================================
-      // Handle Error
-      // ================================
-
-      if (!response.ok) {
+      // Handle API Error
+      if (!response.ok || data.success === false) {
         throw new Error(
-          data.message ||
-            data.error ||
-            "Registration failed."
+          data.message || data.error || "Registration failed."
         );
       }
 
-      // ================================
-      // Success
-      // ================================
+      // Registration Success
+      setSuccess("Registration successful! OTP sent to your email.");
 
-      setSuccess(
-        "Registration successful! Redirecting to login..."
-      );
-
-      // Clear form
-
+      // Clear Form
       setName("");
       setEmail("");
       setPassword("");
       setConfirmPassword("");
 
-      // Redirect to login
+      // Navigate to OTP Verification
+      navigate("/verify-otp", {
+        state: {
+          email: normalizedEmail,
+        },
+      });
 
-      setTimeout(() => {
-        navigate("/login");
-      }, 1500);
     } catch (error) {
-      console.error(
-        "❌ Register Error:",
-        error
-      );
+      console.error("Register Error:", error);
 
       setError(
         error.message ||
@@ -163,7 +140,6 @@ function Register() {
       <div className="leaf-decoration leaf-three">
         🍃
       </div>
-
 
       {/* =====================================
           REGISTER CONTAINER
@@ -199,7 +175,6 @@ function Register() {
             plants.
           </p>
 
-
           {/* Feature 1 */}
 
           <div className="login-feature">
@@ -220,7 +195,6 @@ function Register() {
 
           </div>
 
-
           {/* Feature 2 */}
 
           <div className="login-feature">
@@ -240,7 +214,6 @@ function Register() {
             </div>
 
           </div>
-
 
           {/* Feature 3 */}
 
@@ -264,7 +237,6 @@ function Register() {
 
         </div>
 
-
         {/* ===================================
             REGISTER CARD
         =================================== */}
@@ -277,7 +249,6 @@ function Register() {
             🌱
           </div>
 
-
           <h2>
             Create your account
           </h2>
@@ -285,7 +256,6 @@ function Register() {
           <p className="login-subtitle">
             Register to start managing your plants
           </p>
-
 
           {/* =================================
               ERROR
@@ -297,7 +267,6 @@ function Register() {
             </div>
           )}
 
-
           {/* =================================
               SUCCESS
           ================================= */}
@@ -308,9 +277,8 @@ function Register() {
             </div>
           )}
 
-
           {/* =================================
-              FORM
+              REGISTRATION FORM
           ================================= */}
 
           <form onSubmit={handleSubmit}>
@@ -334,9 +302,7 @@ function Register() {
                   type="text"
                   placeholder="Enter your full name"
                   value={name}
-                  onChange={(e) =>
-                    setName(e.target.value)
-                  }
+                  onChange={(e) => setName(e.target.value)}
                   autoComplete="name"
                   required
                 />
@@ -344,7 +310,6 @@ function Register() {
               </div>
 
             </div>
-
 
             {/* Email */}
 
@@ -365,9 +330,7 @@ function Register() {
                   type="email"
                   placeholder="Enter your email"
                   value={email}
-                  onChange={(e) =>
-                    setEmail(e.target.value)
-                  }
+                  onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
                   required
                 />
@@ -375,7 +338,6 @@ function Register() {
               </div>
 
             </div>
-
 
             {/* Password */}
 
@@ -393,16 +355,10 @@ function Register() {
 
                 <input
                   id="password"
-                  type={
-                    showPassword
-                      ? "text"
-                      : "password"
-                  }
+                  type={showPassword ? "text" : "password"}
                   placeholder="Create a password"
                   value={password}
-                  onChange={(e) =>
-                    setPassword(e.target.value)
-                  }
+                  onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
                   required
                 />
@@ -410,26 +366,17 @@ function Register() {
                 <button
                   type="button"
                   className="password-toggle"
-                  onClick={() =>
-                    setShowPassword(
-                      !showPassword
-                    )
-                  }
+                  onClick={() => setShowPassword(!showPassword)}
                   aria-label={
-                    showPassword
-                      ? "Hide password"
-                      : "Show password"
+                    showPassword ? "Hide password" : "Show password"
                   }
                 >
-                  {showPassword
-                    ? "🙈"
-                    : "👁️"}
+                  {showPassword ? "🙈" : "👁️"}
                 </button>
 
               </div>
 
             </div>
-
 
             {/* Confirm Password */}
 
@@ -447,18 +394,10 @@ function Register() {
 
                 <input
                   id="confirmPassword"
-                  type={
-                    showConfirmPassword
-                      ? "text"
-                      : "password"
-                  }
+                  type={showConfirmPassword ? "text" : "password"}
                   placeholder="Confirm your password"
                   value={confirmPassword}
-                  onChange={(e) =>
-                    setConfirmPassword(
-                      e.target.value
-                    )
-                  }
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   autoComplete="new-password"
                   required
                 />
@@ -467,9 +406,7 @@ function Register() {
                   type="button"
                   className="password-toggle"
                   onClick={() =>
-                    setShowConfirmPassword(
-                      !showConfirmPassword
-                    )
+                    setShowConfirmPassword(!showConfirmPassword)
                   }
                   aria-label={
                     showConfirmPassword
@@ -477,15 +414,12 @@ function Register() {
                       : "Show confirm password"
                   }
                 >
-                  {showConfirmPassword
-                    ? "🙈"
-                    : "👁️"}
+                  {showConfirmPassword ? "🙈" : "👁️"}
                 </button>
 
               </div>
 
             </div>
-
 
             {/* Register Button */}
 
@@ -501,6 +435,22 @@ function Register() {
 
           </form>
 
+          {/* =================================
+              GOOGLE SIGN-IN DIVIDER
+          ================================= */}
+
+          <div className="google-divider">
+            <span>OR</span>
+          </div>
+
+          {/* =================================
+              GOOGLE SIGN-IN BUTTON
+          ================================= */}
+
+          <GoogleSignIn
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+          />
 
           {/* =================================
               LOGIN LINK
@@ -521,7 +471,6 @@ function Register() {
         </div>
 
       </div>
-
 
       {/* =====================================
           BOTTOM TAG

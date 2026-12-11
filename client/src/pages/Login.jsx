@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import API_URL from "../services/api";
+import GoogleSignIn from "../components/GoogleSignIn";
 
 function Login() {
   const navigate = useNavigate();
@@ -34,13 +35,7 @@ function Login() {
         }),
       });
 
-      let data = {};
-
-      try {
-        data = await response.json();
-      } catch {
-        throw new Error("Invalid response received from server.");
-      }
+      const data = await response.json();
 
       if (!response.ok) {
         throw new Error(data.message || "Login failed.");
@@ -56,15 +51,22 @@ function Login() {
         localStorage.setItem("user", JSON.stringify(data.user));
       }
 
+      window.dispatchEvent(new Event("userUpdated"));
       navigate("/", { replace: true });
     } catch (error) {
       console.error("Login Error:", error);
-      setMessage(
-        `❌ ${error.message || "Unable to connect to server."}`
-      );
+      setMessage(`❌ ${error.message || "Unable to connect to server."}`);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleGoogleSuccess = () => {
+    navigate("/", { replace: true });
+  };
+
+  const handleGoogleError = (error) => {
+    setMessage(`❌ ${error}`);
   };
 
   return (
@@ -160,9 +162,7 @@ function Login() {
                 <span>Remember me</span>
               </label>
 
-              <Link to="/forgot-password">
-                Forgot Password?
-              </Link>
+              <Link to="/forgot-password">Forgot Password?</Link>
             </div>
 
             <button
@@ -189,18 +189,10 @@ function Login() {
             <span>OR</span>
           </div>
 
-          <button
-            type="button"
-            className="auth-button google-login-button"
-            onClick={() =>
-              setMessage("Google login is not configured yet.")
-            }
-          >
-            <span className="google-icon" aria-hidden="true">
-              G
-            </span>
-            Login with Google
-          </button>
+          <GoogleSignIn
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+          />
 
           <p className="auth-switch">
             Don't have an account?{" "}
